@@ -1,37 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { SectionHeader } from "@/components/section-header";
 
 export function ResumeSection() {
   return (
-    <section id="resume" className="py-20">
-      <div className="mx-auto grid max-w-6xl gap-12 section-padding">
+    <section id="resume" className="py-10 sm:py-16">
+      <div className="section-padding mx-auto max-w-[90rem]">
         <Reveal>
-          <SectionHeader
-            title="Resume"
-            description="Download a concise overview of experience, research, and impact."
-          />
-        </Reveal>
-        <Reveal className="glass flex flex-col items-start gap-6 rounded-[var(--radius-lg)] p-8 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-lg font-semibold text-foreground">
-              Software Development Engineer Resume
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Updated February 2026 · PDF format
-            </p>
-          </div>
           <Link
             href="https://drive.google.com/file/d/1LFnMRJ-ikRl8qZyeH7EXzMi5wP1KQfH8/view?usp=drive_link"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition hover:-translate-y-0.5"
+            data-cursor="Open"
+            className="group relative flex flex-col gap-6 overflow-hidden rounded-[2rem] border border-border p-8 sm:flex-row sm:items-center sm:justify-between sm:p-14"
           >
-            Resume
-            <Download className="h-4 w-4" />
+            {/* accent wipe on hover */}
+            <span className="absolute inset-0 -translate-x-full bg-accent transition-transform duration-[600ms] ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-x-0" />
+            <span className="relative">
+              <span className="label block text-muted-foreground transition-colors group-hover:text-accent-foreground/70">
+                Updated February 2026 · PDF
+              </span>
+              <span className="font-display mt-3 block text-5xl font-semibold transition-colors group-hover:text-accent-foreground sm:text-8xl">
+                Resume
+              </span>
+            </span>
+            <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-border transition-all group-hover:rotate-45 group-hover:border-accent-foreground group-hover:text-accent-foreground sm:h-24 sm:w-24">
+              <ArrowUpRight className="h-7 w-7 sm:h-10 sm:w-10" />
+            </span>
           </Link>
         </Reveal>
       </div>

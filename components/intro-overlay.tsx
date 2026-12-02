@@ -1,114 +1,98 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import { markIntroDone } from "@/lib/intro";
 
 const greetings = [
+  "Hello",
+  "नमस्ते",
   "Hola",
   "Bonjour",
-  "Ciao",
-  "Hallo",
-  "Hej",
-  "Olá",
-  "नमस्ते",
-  "سلام",
   "こんにちは",
+  "Ciao",
   "안녕하세요",
+  "Hallo",
   "你好",
-  "שלום",
+  "Olá",
 ];
 
+const DURATION = 2600; // ms for the counter
+
 export function IntroOverlay() {
-  const [isActive, setIsActive] = React.useState(false);
-  const [index, setIndex] = React.useState(0);
-  const [isComplete, setIsComplete] = React.useState(false);
+  const [count, setCount] = React.useState(0);
+  const [exiting, setExiting] = React.useState(false);
+  const [gone, setGone] = React.useState(false);
 
   React.useEffect(() => {
-    if (typeof window === "undefined") {
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem("introSeen");
+    } catch {}
+    if (seen) {
+      markIntroDone();
+      setGone(true);
       return;
     }
 
-    const seen = window.sessionStorage.getItem("introSeen");
-    if (!seen) {
-      setIsActive(true);
-    }
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / DURATION);
+      // ease-in-out so the counter lingers on the greetings, then rushes
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      setCount(Math.round(eased * 100));
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else {
+        try {
+          sessionStorage.setItem("introSeen", "1");
+        } catch {}
+        setExiting(true);
+        markIntroDone();
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  React.useEffect(() => {
-    if (!isActive) {
-      return;
-    }
+  if (gone) return null;
 
-    const previousOverflow = document.body.style.overflow;
-    document.documentElement.classList.add("intro-active");
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.documentElement.classList.remove("intro-active");
-      document.documentElement.classList.remove("intro-exit");
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isActive]);
-
-  React.useEffect(() => {
-    if (!isComplete) {
-      return;
-    }
-
-    document.documentElement.classList.add("intro-exit");
-
-    const cleanupTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove("intro-active");
-      document.documentElement.classList.remove("intro-exit");
-      setIsActive(false);
-    }, 900);
-
-    return () => window.clearTimeout(cleanupTimer);
-  }, [isComplete]);
-
-  React.useEffect(() => {
-    if (!isActive || index > greetings.length) {
-      return;
-    }
-
-    if (index === greetings.length) {
-      const finishTimer = window.setTimeout(() => {
-        setIsComplete(true);
-        window.sessionStorage.setItem("introSeen", "1");
-      }, 500);
-      return () => window.clearTimeout(finishTimer);
-    }
-
-    const interval = index >= 4 ? 140 : 320;
-    const timer = window.setTimeout(() => {
-      setIndex((prev) => prev + 1);
-    }, interval);
-
-    return () => window.clearTimeout(timer);
-  }, [index, isActive]);
-
-  if (!isActive) {
-    return null;
-  }
-
-  const word = greetings[Math.min(index, greetings.length - 1)];
+  const word = greetings[Math.min(greetings.length - 1, Math.floor((count / 100) * greetings.length))];
 
   return (
-    <AnimatePresence>
-      <motion.div
-        key="intro-overlay"
-        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black text-white"
-        initial={{ opacity: 1, y: 0 }}
-        animate={{ opacity: 1, y: isComplete ? "-100%" : 0 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: isComplete ? 0.9 : 0.4, ease: "easeInOut" }}
-      >
-        <div className="px-6 text-center">
-          <p className="display-text text-3xl font-semibold tracking-[0.08em] sm:text-5xl">
-            {word}
-          </p>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      className="intro-overlay fixed inset-0 z-[300] flex flex-col justify-between bg-[#07070a] p-6 text-[#f1f0ea] sm:p-10"
+      initial={{ y: 0 }}
+      animate={{ y: exiting ? "-100%" : 0 }}
+      transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
+      onAnimationComplete={() => exiting && setGone(true)}
+      aria-hidden
+    >
+      <div className="flex items-center justify-between label text-[#8d8c95]">
+        <span>Jatin Panghal</span>
+        <span>Portfolio — 2026</span>
+      </div>
+
+      <div className="font-display text-[clamp(3rem,11vw,9rem)] font-semibold leading-none">
+        <span className="inline-flex items-center gap-4">
+          <span className="inline-block h-3 w-3 rounded-full bg-[#c8ff2e] sm:h-5 sm:w-5" />
+          {word}
+        </span>
+      </div>
+
+      <div className="flex items-end justify-between">
+        <span className="label text-[#8d8c95]">Loading experience</span>
+        <span className="font-display text-[clamp(4rem,14vw,11rem)] font-bold leading-[0.8] tabular-nums">
+          {String(count).padStart(3, "0")}
+        </span>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+        <div
+          className="h-full bg-[#c8ff2e]"
+          style={{ width: `${count}%` }}
+        />
+      </div>
+    </motion.div>
   );
 }

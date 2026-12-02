@@ -1,90 +1,133 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
 import * as React from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { navLinks } from "@/constants/portfolio";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useIntroDone } from "@/lib/intro";
 import { cn } from "@/lib/utils";
 
+/** Floating pill nav: hides on scroll-down, returns on scroll-up, tracks the active section. */
 export function Navbar() {
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [hidden, setHidden] = React.useState(false);
+  const [active, setActive] = React.useState("");
+  const introDone = useIntroDone();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > prev && y > 160 && !open);
+  });
+
+  React.useEffect(() => {
+    const ids = navLinks.map((l) => l.href.slice(1));
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  React.useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between section-padding">
-        <Link href="#hero" className="text-lg font-semibold tracking-tight">
-          <span className="display-text">JP</span>
-          <span className="text-muted-foreground">.dev</span>
-        </Link>
+    <>
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={introDone ? { y: hidden ? -100 : 0, opacity: 1 } : undefined}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed inset-x-0 top-4 z-[70] flex justify-center px-4"
+      >
+        <div className="flex w-full max-w-3xl items-center justify-between rounded-full border border-border bg-background/70 py-2 pl-5 pr-2 backdrop-blur-xl">
+          <Link href="#hero" className="font-display text-base font-bold tracking-tight">
+            JP<span className="text-accent">.</span>
+          </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-muted-foreground transition hover:text-foreground"
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+            {navLinks.map((link) => {
+              const isActive = active === link.href.slice(1);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "relative rounded-full px-3.5 py-1.5 text-sm transition-colors",
+                    isActive ? "text-accent-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-accent"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative">{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-full bg-foreground md:hidden"
             >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <button
-            type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border/60 md:hidden"
-            onClick={() => setIsOpen((prev) => !prev)}
-            aria-label="Toggle navigation"
-          >
-            {isOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </div>
-
-      <div className="border-t border-border/50 bg-muted/40">
-        <div className="marquee-wrap relative z-10 w-full">
-          <div className="marquee px-6 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground sm:px-10 lg:px-16">
-            <span>Ethics</span>
-            <span>AI</span>
-            <span>Frontend</span>
-            <span>Engineering</span>
-            <span>Trust</span>
-            <span>Reliability</span>
-            <span>Product Craft</span>
-            <span>APIs</span>
-            <span>Ethics</span>
-            <span>AI</span>
-            <span>Frontend</span>
-            <span>Engineering</span>
-            <span>Trust</span>
-            <span>Reliability</span>
-            <span>Product Craft</span>
-            <span>APIs</span>
+              <span className={cn("h-px w-4 bg-background transition", open && "translate-y-[3px] rotate-45")} />
+              <span className={cn("h-px w-4 bg-background transition", open && "-translate-y-[3px] -rotate-45")} />
+            </button>
           </div>
         </div>
-      </div>
+      </motion.header>
 
-      <div
-        className={cn(
-          "md:hidden",
-          isOpen ? "border-t border-border/60" : "hidden"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 2.5rem) 2.5rem)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
+            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-[60] flex flex-col justify-center bg-background px-8 md:hidden"
+          >
+            <nav className="flex flex-col gap-2">
+              {navLinks.map((link, i) => (
+                <motion.div
+                  key={link.href}
+                  initial={{ y: 40, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.25 + i * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="font-display text-5xl font-semibold tracking-tight"
+                  >
+                    <span className="label mr-3 align-middle text-accent">0{i + 1}</span>
+                    {link.label}
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+          </motion.div>
         )}
-      >
-        <div className="flex flex-col gap-4 px-6 py-4 text-sm">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setIsOpen(false)}
-              className="text-muted-foreground transition hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </header>
+      </AnimatePresence>
+    </>
   );
 }
