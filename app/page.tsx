@@ -16,8 +16,7 @@ import { IntroOverlay } from "@/components/intro-overlay";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { VelocityMarquee } from "@/components/velocity-marquee";
 
-// GitHub stats are fetched at build time and refreshed once a day.
-export const revalidate = 86400;
+// GitHub stats are fetched at build time (static export), so they refresh on each deploy.
 
 export default function Home() {
   return (
