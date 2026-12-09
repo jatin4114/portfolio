@@ -4,10 +4,12 @@ import { aboutCopy, aboutStats } from "@/constants/portfolio";
 import { Reveal } from "@/components/reveal";
 import { ScrollWords } from "@/components/scroll-words";
 import { SectionHeader } from "@/components/section-header";
+import { Silk } from "@/components/effects/silk";
 
 export function AboutSection() {
   return (
-    <section id="about" className="py-24 sm:py-32">
+    <section id="about" className="relative isolate py-24 sm:py-32">
+      <Silk />
       <div className="section-padding mx-auto max-w-[90rem] space-y-20">
         <SectionHeader index="01" title="About" heading={aboutCopy.headline} />
 

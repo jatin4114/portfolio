@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const PAPER = { background: "#f3efe5", color: "#17140f" };
-const TILT = [0, -2.4, 1.9, -1.3, 1];
 
 function LinkedinIcon({ className }: { className?: string }) {
   return (
@@ -90,15 +89,25 @@ export function WritingSection() {
   const reduce = useReducedMotion();
   const [top, setTop] = React.useState(0);
   const [dir, setDir] = React.useState(1);
+  /** the page being turned, if any */
+  const [flip, setFlip] = React.useState<{ from: number; to: number; dir: number } | null>(null);
 
   if (!n) return null;
 
-  const go = (step: number) => {
+  const turnTo = (to: number, step: number) => {
+    if (flip || to === top) return;
     setDir(step);
-    setTop((t) => (t + step + n) % n);
+    if (reduce) setTop(to);
+    else setFlip({ from: top, to, dir: step });
   };
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 600) go(1);
+  const go = (step: number) => turnTo((top + step + n) % n, step);
+  const endFlip = () => {
+    if (!flip) return;
+    setTop(flip.to);
+    setFlip(null);
+  };
+  const onPanEnd = (_: unknown, info: PanInfo) => {
+    if (Math.abs(info.offset.x) > 70) go(info.offset.x < 0 ? 1 : -1);
   };
   const issueOf = (i: number) => n - i; // newest first, numbered from the oldest
 
@@ -117,15 +126,12 @@ export function WritingSection() {
 
             <ol className="mt-10 border-t border-border">
               {posts.map((p, i) => {
-                const on = i === top;
+                const on = i === (flip ? flip.to : top);
                 return (
                   <li key={p.title + i}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setDir(i > top ? 1 : -1);
-                        setTop(i);
-                      }}
+                      onClick={() => turnTo(i, i > top ? 1 : -1)}
                       aria-current={on ? "true" : undefined}
                       className="group flex w-full items-baseline gap-5 border-b border-border py-4 text-left"
                     >
@@ -169,48 +175,76 @@ export function WritingSection() {
             </div>
           </Reveal>
 
-          {/* the stack */}
+          {/* the book */}
           <Reveal delay={0.08}>
-            <div
-              className="relative mx-auto h-[33rem] w-full max-w-2xl sm:h-[34rem]"
+            <motion.div
+              className="relative mx-auto h-[33rem] w-full max-w-2xl cursor-grab touch-pan-y select-none sm:h-[34rem]"
+              style={{ perspective: 2200 }}
               role="region"
               aria-roledescription="carousel"
               aria-label="LinkedIn posts"
               tabIndex={0}
+              data-cursor="Flip"
+              onPanEnd={onPanEnd}
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") go(1);
                 if (e.key === "ArrowLeft") go(-1);
               }}
             >
-              {posts.map((p, i) => {
-                const pos = (i - top + n) % n;
-                const shown = pos < 3;
+              {/* the thickness of the remaining pages */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rounded-[1.75rem] bg-[#bdb6a4]" />
+              <div aria-hidden className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[1.75rem] bg-[#dcd6c6]" />
+
+              {/* the page lying flat underneath */}
+              {(() => {
+                const i = flip ? (flip.dir > 0 ? flip.to : flip.from) : top;
                 return (
-                  <motion.div
-                    key={p.title + i}
-                    className="absolute inset-x-0 bottom-0 top-16"
-                    style={{ zIndex: n - pos, transformOrigin: "50% 100%" }}
-                    initial={false}
-                    animate={{
-                      y: -pos * 46,
-                      scale: 1 - pos * 0.045,
-                      rotate: TILT[pos] ?? 0, // a resting tilt, not motion; same on server and client
-                      opacity: shown ? 1 - pos * 0.12 : 0,
-                      filter: pos ? `brightness(${1 - pos * 0.12})` : "brightness(1)",
-                    }}
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30, mass: 0.9 }}
-                    drag={pos === 0 ? "x" : false}
-                    dragSnapToOrigin
-                    dragElastic={0.6}
-                    whileDrag={{ rotate: dir * 3, cursor: "grabbing" }}
-                    onDragEnd={pos === 0 ? onDragEnd : undefined}
-                    aria-hidden={pos !== 0}
-                  >
-                    <Letter post={p} issue={issueOf(i)} active={pos === 0} />
-                  </motion.div>
+                  <div key={`flat-${i}`} className="absolute inset-0">
+                    <Letter post={posts[i]} issue={issueOf(i)} active={!flip} />
+                  </div>
                 );
-              })}
-            </div>
+              })()}
+
+              {/* the page in the air */}
+              {flip ? (
+                <motion.div
+                  key={`leaf-${flip.from}-${flip.to}`}
+                  className="absolute inset-0 z-10"
+                  style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
+                  initial={{ rotateY: flip.dir > 0 ? 0 : -180 }}
+                  animate={{ rotateY: flip.dir > 0 ? -180 : 0 }}
+                  transition={{ duration: 0.95, ease: [0.45, 0.05, 0.25, 1] }}
+                  onAnimationComplete={endFlip}
+                >
+                  <div className="absolute inset-0" style={{ backfaceVisibility: "hidden" }}>
+                    <Letter
+                      post={posts[flip.dir > 0 ? flip.from : flip.to]}
+                      issue={issueOf(flip.dir > 0 ? flip.from : flip.to)}
+                      active={false}
+                    />
+                  </div>
+                  <motion.div
+                    aria-hidden
+                    className="absolute inset-0 rounded-[1.75rem] shadow-2xl"
+                    // the turned page fades as it lands, so it never sits on the contents list
+                    initial={{ opacity: flip.dir > 0 ? 1 : 0 }}
+                    animate={{ opacity: flip.dir > 0 ? [1, 1, 0] : [0, 1, 1] }}
+                    transition={{ duration: 0.95, times: flip.dir > 0 ? [0, 0.65, 1] : [0, 0.35, 1] }}
+                    style={{
+                      backfaceVisibility: "hidden",
+                      transform: "rotateY(180deg)",
+                      background: "linear-gradient(90deg, #f3efe5 55%, #cfc8b5)",
+                    }}
+                  />
+                </motion.div>
+              ) : null}
+
+              {/* spine */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 rounded-l-[1.75rem] bg-gradient-to-r from-black/30 to-transparent"
+              />
+            </motion.div>
 
             <div className="mx-auto mt-8 flex max-w-2xl items-center justify-between">
               <button
@@ -235,7 +269,7 @@ export function WritingSection() {
                   </motion.span>
                 </AnimatePresence>
                 / {String(n).padStart(2, "0")}
-                <span className="hidden sm:inline">· drag to flip</span>
+                <span className="hidden sm:inline">· swipe to turn the page</span>
               </div>
               <button
                 type="button"

@@ -1,13 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { skillGroups } from "@/constants/portfolio";
-import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
 import { cn } from "@/lib/utils";
 
-const SPAN = { 2: "lg:col-span-2", 3: "lg:col-span-3", 4: "lg:col-span-4" } as const;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /** Card shell with a pointer-following spotlight. */
@@ -49,7 +47,7 @@ function SkillTile({ g, i }: { g: (typeof skillGroups)[number]; i: number }) {
       <p className={cn("mt-4 text-muted-foreground", featured ? "max-w-xl text-lg" : "text-base")}>{g.blurb}</p>
 
       <motion.ul
-        className="mt-auto flex flex-wrap gap-2 pt-8"
+        className="flex flex-wrap gap-2 pt-8"
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, amount: 0.4 }}
@@ -78,17 +76,60 @@ function SkillTile({ g, i }: { g: (typeof skillGroups)[number]; i: number }) {
   );
 }
 
+/** True when the screen is big enough to pin cards on top of each other. */
+function useDeck() {
+  const query = "(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
+  return React.useSyncExternalStore(
+    (cb) => {
+      const q = window.matchMedia(query);
+      q.addEventListener("change", cb);
+      return () => q.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+}
+
+/** One card of the deck: it pins near the top, then shrinks back as later cards land on it. */
+function DeckCard({
+  g,
+  i,
+  deck,
+  progress,
+}: {
+  g: (typeof skillGroups)[number];
+  i: number;
+  deck: boolean;
+  progress: MotionValue<number>;
+}) {
+  const n = skillGroups.length;
+  const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.035]);
+  const filter = useTransform(progress, [i / n, 1], ["brightness(1)", `brightness(${1 - (n - 1 - i) * 0.07})`]);
+  return (
+    <div className={deck ? "sticky" : undefined} style={deck ? { top: `${6.5 + i * 1.1}rem` } : undefined}>
+      <motion.div
+        style={deck ? { scale, filter, transformOrigin: "50% 0%" } : undefined}
+        className={cn(deck && "h-[20rem]")}
+      >
+        <SkillTile g={g} i={i} />
+      </motion.div>
+    </div>
+  );
+}
+
 export function SkillsSection() {
+  const stack = React.useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stack, offset: ["start 0.15", "end 0.85"] });
+  const deck = useDeck();
+
   return (
     <section id="skills" className="py-24 sm:py-32">
       <div className="section-padding mx-auto max-w-[90rem] space-y-14">
         <SectionHeader index="03" title="Skills" heading="Tools I reach for to ship ideas end to end." />
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+        <div ref={stack} className={cn("flex flex-col", deck ? "gap-[18vh]" : "gap-5")}>
           {skillGroups.map((g, i) => (
-            <Reveal key={g.title} delay={(i % 3) * 0.06} className={cn(SPAN[g.span], g.span === 4 && "md:col-span-2")}>
-              <SkillTile g={g} i={i} />
-            </Reveal>
+            <DeckCard key={g.title} g={g} i={i} deck={deck} progress={scrollYProgress} />
           ))}
         </div>
       </div>

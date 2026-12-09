@@ -8,6 +8,7 @@ import { CaseStudy } from "@/components/case-study";
 import { ProjectMedia } from "@/components/project-media";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
+import { PhotoTrail } from "@/components/effects/photo-trail";
 import { cn } from "@/lib/utils";
 
 function CinemaCard({
@@ -49,7 +50,7 @@ function CinemaCard({
         />
 
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:p-7">
-          <span className="label rounded-full bg-black/50 px-3 py-1.5 text-white/90 backdrop-blur-md">
+          <span className="label liquid-glass liquid-glass-dark rounded-full px-3 py-1.5 text-white">
             <span style={{ color: project.accent }}>{String(index + 1).padStart(2, "0")}</span> · {project.kind}
           </span>
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-black transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110">
@@ -96,9 +97,10 @@ export function ProjectsSection() {
   const [featured, ...rest] = projects;
 
   return (
-    <section id="projects" className="py-24 sm:py-32">
+    <section id="projects" className="overflow-x-clip py-24 sm:py-32">
       <div className="section-padding mx-auto max-w-[90rem]">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative flex min-h-[24rem] flex-col gap-8 py-10 lg:flex-row lg:items-center lg:justify-between">
+          <PhotoTrail />
           <SectionHeader index="04" title="Selected work" heading="Things I've built, broken and rebuilt better." />
           <p className="max-w-sm text-muted-foreground">
             Each project opens into a short case study with a walkthrough video, the problem, the approach and the

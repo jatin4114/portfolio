@@ -5,6 +5,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { experiences } from "@/constants/portfolio";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
+import { PourCard } from "@/components/effects/pour";
 
 export function ExperienceSection() {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -27,8 +28,9 @@ export function ExperienceSection() {
           <div className="space-y-6">
             {experiences.map((item, i) => (
               <Reveal key={item.role + item.company} delay={i * 0.05}>
-                <div className="group relative rounded-3xl border border-border bg-card p-7 transition-colors hover:border-accent/50 sm:p-10">
+                <div className="group relative">
                   <span className="absolute -left-[2.45rem] top-10 h-3 w-3 rounded-full border-2 border-accent bg-background sm:-left-[4.05rem]" />
+                  <PourCard className="rounded-3xl border border-border bg-card p-7 transition-colors group-hover:border-accent/50 sm:p-10">
                   <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div>
                       <h3 className="font-display text-3xl font-semibold sm:text-4xl">{item.role}</h3>
@@ -39,6 +41,7 @@ export function ExperienceSection() {
                   <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                     {item.summary}
                   </p>
+                  </PourCard>
                 </div>
               </Reveal>
             ))}

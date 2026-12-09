@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { nowItems, services } from "@/constants/portfolio";
 import { Reveal } from "@/components/reveal";
 import { SectionHeader } from "@/components/section-header";
+import { useMotionOk } from "@/components/effects/use-motion-ok";
 
 function ServiceCard({ title, text, index }: { title: string; text: string; index: number }) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -29,7 +31,29 @@ function ServiceCard({ title, text, index }: { title: string; text: string; inde
   );
 }
 
+/** The closed cover of a service "book": it swings open on its left edge as you scroll. */
+function Cover({ title, index, progress }: { title: string; index: number; progress: MotionValue<number> }) {
+  const start = index * 0.22;
+  const rotateY = useTransform(progress, [start, start + 0.55], [0, -125]);
+  const opacity = useTransform(progress, [start + 0.38, start + 0.55], [1, 0]);
+  return (
+    <motion.div
+      aria-hidden
+      style={{ rotateY, opacity, transformOrigin: "left center", backfaceVisibility: "hidden" }}
+      className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between overflow-hidden rounded-3xl bg-accent p-7 text-accent-foreground shadow-2xl sm:p-8"
+    >
+      <span className="absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/30 to-transparent" />
+      <span className="font-serif-italic text-8xl leading-none">0{index + 1}</span>
+      <span className="font-display text-4xl font-semibold leading-[0.98]">{title}</span>
+    </motion.div>
+  );
+}
+
 export function NowSection() {
+  const books = React.useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: books, offset: ["start 0.75", "start 0.2"] });
+  const motionOk = useMotionOk();
+
   return (
     <section id="now" className="py-24 sm:py-32">
       <div className="section-padding mx-auto max-w-[90rem] space-y-14">
@@ -49,10 +73,13 @@ export function NowSection() {
           </div>
         </Reveal>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div ref={books} className="grid gap-5 md:grid-cols-3">
           {services.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.08} className="h-full">
-              <ServiceCard {...s} index={i} />
+              <div className="relative h-full min-h-[19rem]" style={{ perspective: 1600 }}>
+                <ServiceCard {...s} index={i} />
+                {motionOk ? <Cover title={s.title} index={i} progress={scrollYProgress} /> : null}
+              </div>
             </Reveal>
           ))}
         </div>

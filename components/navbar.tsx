@@ -5,6 +5,8 @@ import * as React from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { navLinks } from "@/constants/portfolio";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FlashlightToggle } from "@/components/effects/flashlight";
+import { LiquidGlassFilter } from "@/components/effects/liquid-glass";
 import { useIntroDone } from "@/lib/intro";
 import { cn } from "@/lib/utils";
 
@@ -45,13 +47,14 @@ export function Navbar() {
 
   return (
     <>
+      <LiquidGlassFilter />
       <motion.header
         initial={{ y: -80, opacity: 0 }}
         animate={introDone ? { y: hidden ? -100 : 0, opacity: 1 } : undefined}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="fixed inset-x-0 top-4 z-[70] flex justify-center px-4"
       >
-        <div className="flex w-full max-w-3xl items-center justify-between rounded-full border border-border bg-background/70 py-2 pl-5 pr-2 backdrop-blur-xl">
+        <div className="flex w-full max-w-3xl items-center justify-between liquid-glass rounded-full py-2 pl-5 pr-2">
           <Link href="#hero" className="font-display text-base font-bold tracking-tight">
             JP<span className="text-accent">.</span>
           </Link>
@@ -82,6 +85,7 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <FlashlightToggle />
             <ThemeToggle />
             <button
               type="button"

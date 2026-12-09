@@ -72,7 +72,7 @@ export function ContactSection() {
     <section id="contact" className="py-24 sm:py-32">
       <div className="section-padding mx-auto max-w-[90rem]">
         <p className="label mb-8 flex items-center gap-3 text-muted-foreground">
-          <span className="text-accent">09</span>
+          <span className="text-accent">10</span>
           <span className="h-px w-10 bg-border" />
           Contact
         </p>

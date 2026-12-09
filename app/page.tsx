@@ -15,6 +15,7 @@ import { Navbar } from "@/components/navbar";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { VelocityMarquee } from "@/components/velocity-marquee";
+import { PondRipple, SunsetPond } from "@/components/effects/sunset-pond";
 
 // GitHub stats are fetched at build time (static export), so they refresh on each deploy.
 
@@ -34,12 +35,18 @@ export default function Home() {
         <ExperienceSection />
         <CredentialsSection />
         <WritingSection />
-        <GitHubSection />
-        <FaqSection />
-        <ResumeSection />
-        <ContactSection />
+        <SunsetPond>
+          <GitHubSection />
+          <FaqSection />
+          <ResumeSection />
+          <PondRipple>
+            <ContactSection />
+          </PondRipple>
+        </SunsetPond>
       </main>
-      <Footer />
+      <div className="dark bg-[#04040c] text-foreground">
+        <Footer />
+      </div>
     </>
   );
 }

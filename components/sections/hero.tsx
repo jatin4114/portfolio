@@ -8,6 +8,7 @@ import { featuredCredential, heroCopy } from "@/constants/portfolio";
 import { HeroCanvas } from "@/components/three/hero-canvas";
 import { SplitText } from "@/components/split-text";
 import { Magnetic } from "@/components/magnetic";
+import { FollowText } from "@/components/effects/follow-text";
 import { useIntroDone } from "@/lib/intro";
 
 export function HeroSection() {
@@ -30,6 +31,7 @@ export function HeroSection() {
       className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-10 pt-28"
     >
       <HeroCanvas />
+      <FollowText text="Available for new work ✦" />
 
       <motion.div style={{ y, opacity }} className="section-padding relative z-10 mx-auto w-full max-w-[110rem]">
         <motion.div {...fade(1.0)} className="label mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
