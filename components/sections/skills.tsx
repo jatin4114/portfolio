@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { ScrollWords } from "@/components/scroll-words";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { skillGroups } from "@/constants/portfolio";
 import { SectionHeader } from "@/components/section-header";
@@ -45,11 +44,7 @@ function SkillTile({ g, i }: { g: (typeof skillGroups)[number]; i: number }) {
           {String(i + 1).padStart(2, "0")} / {String(skillGroups.length).padStart(2, "0")}
         </span>
       </div>
-      <ScrollWords
-        text={g.blurb}
-        dim={0.3}
-        className={cn("mt-4 text-muted-foreground", featured ? "max-w-xl text-lg" : "text-base")}
-      />
+      <p className={cn("mt-4 text-muted-foreground", featured ? "max-w-xl text-lg" : "text-base")}>{g.blurb}</p>
 
       <motion.ul
         className="flex flex-wrap gap-2 pt-8"

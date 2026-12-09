@@ -9,8 +9,6 @@ type ProjectMediaProps = {
   project: Project;
   /** show native controls + sound toggle (case-study view) */
   controls?: boolean;
-  /** with `controls`: start muted when scrolled into view and pause when it leaves (inline case study) */
-  playInView?: boolean;
   priority?: boolean;
   className?: string;
 };
@@ -20,7 +18,7 @@ type ProjectMediaProps = {
  * (saves battery and bandwidth), falls back to the poster when there is no
  * video yet or the user prefers reduced motion.
  */
-export function ProjectMedia({ project, controls = false, playInView = false, priority, className }: ProjectMediaProps) {
+export function ProjectMedia({ project, controls = false, priority, className }: ProjectMediaProps) {
   const ref = React.useRef<HTMLVideoElement>(null);
   const [reduce, setReduce] = React.useState(false);
 
@@ -30,28 +28,28 @@ export function ProjectMedia({ project, controls = false, playInView = false, pr
 
   React.useEffect(() => {
     const v = ref.current;
-    if (!v || (controls && !playInView) || reduce) return;
+    if (!v || controls || reduce) return;
     const obs = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) v.play().catch(() => {});
         else v.pause();
       },
-      { threshold: playInView ? 0.55 : 0.4 }
+      { threshold: 0.4 }
     );
     obs.observe(v);
     return () => obs.disconnect();
-  }, [controls, playInView, reduce, project.video, project.preview]);
+  }, [controls, reduce, project.video, project.preview]);
 
   // case study: play with sound; if the browser blocks audible autoplay, fall back to muted
   React.useEffect(() => {
     const v = ref.current;
-    if (!v || !controls || playInView) return;
+    if (!v || !controls) return;
     v.volume = 0.8;
     v.play().catch(() => {
       v.muted = true;
       v.play().catch(() => {});
     });
-  }, [controls, playInView, project.video]);
+  }, [controls, project.video]);
 
   const src = controls ? project.video : project.preview ?? project.video;
   if (src) {
@@ -61,8 +59,8 @@ export function ProjectMedia({ project, controls = false, playInView = false, pr
         className={cn("absolute inset-0 h-full w-full", controls ? "bg-black object-contain" : "object-cover", className)}
         src={src}
         poster={project.poster}
-        muted={!controls || playInView}
-        loop={!controls || playInView}
+        muted={!controls}
+        loop={!controls}
         playsInline
         preload="metadata"
         controls={controls}

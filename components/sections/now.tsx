@@ -4,7 +4,6 @@ import * as React from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { nowItems, services } from "@/constants/portfolio";
 import { Reveal } from "@/components/reveal";
-import { ScrollWords } from "@/components/scroll-words";
 import { SectionHeader } from "@/components/section-header";
 import { useMotionOk } from "@/components/effects/use-motion-ok";
 
@@ -26,7 +25,7 @@ function ServiceCard({ title, text, index }: { title: string; text: string; inde
       <div className="relative flex h-full flex-col">
         <span className="label text-accent">0{index + 1}</span>
         <h3 className="font-display mt-10 text-3xl font-semibold leading-tight">{title}</h3>
-        <ScrollWords text={text} className="mt-4 leading-relaxed text-muted-foreground" dim={0.3} />
+        <p className="mt-4 leading-relaxed text-muted-foreground">{text}</p>
       </div>
     </div>
   );
@@ -68,7 +67,7 @@ export function NowSection() {
                   <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" />
                   {n.label}
                 </p>
-                <ScrollWords text={n.text} className="mt-5 text-lg leading-snug sm:text-xl" dim={0.25} />
+                <p className="mt-5 text-lg leading-snug sm:text-xl">{n.text}</p>
               </div>
             ))}
           </div>
