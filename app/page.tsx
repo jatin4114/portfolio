@@ -1,6 +1,7 @@
 import { AboutSection } from "@/components/sections/about";
 import { ContactSection } from "@/components/sections/contact";
 import { CredentialsSection } from "@/components/sections/credentials";
+import { EducationSection } from "@/components/sections/education";
 import { ExperienceSection } from "@/components/sections/experience";
 import { FaqSection } from "@/components/sections/faq";
 import { GitHubSection } from "@/components/sections/github";
@@ -43,6 +44,7 @@ export default function Home() {
             <ContactSection />
           </PondRipple>
         </SunsetPond>
+        <EducationSection />
       </main>
       <div className="dark bg-[#04040c] text-foreground">
         <Footer />

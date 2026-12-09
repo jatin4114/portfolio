@@ -1,48 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Award, BadgeCheck, GraduationCap } from "lucide-react";
-import { achievements, certifications, education } from "@/constants/portfolio";
+import { ArrowUpRight, Award, BadgeCheck } from "lucide-react";
+import { achievements, certifications } from "@/constants/portfolio";
 import { published } from "@/lib/draft";
 import { DraftBadge } from "@/components/draft-badge";
 import { Reveal } from "@/components/reveal";
+import { ScrollWords } from "@/components/scroll-words";
 import { SectionHeader } from "@/components/section-header";
 
 export function CredentialsSection() {
-  const edu = published(education);
   const wins = published(achievements);
   const certs = published(certifications);
-  if (!edu.length && !wins.length && !certs.length) return null;
+  if (!wins.length && !certs.length) return null;
 
   return (
     <section id="credentials" className="py-24 sm:py-32">
       <div className="section-padding mx-auto max-w-[90rem] space-y-14">
-        <SectionHeader index="06" title="Credentials" heading="Education, wins and certifications." />
+        <SectionHeader index="06" title="Credentials" heading="Wins and certifications." />
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          {edu.length ? (
-            <Reveal className="h-full">
-              <div className="h-full rounded-3xl border border-border bg-card p-7 sm:p-10">
-                <p className="label flex items-center gap-2 text-muted-foreground">
-                  <GraduationCap className="h-4 w-4 text-accent" /> Education
-                </p>
-                <ul className="mt-8 space-y-8">
-                  {edu.map((e) => (
-                    <li key={e.degree + e.school}>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="font-display text-2xl font-semibold sm:text-3xl">{e.degree}</h3>
-                        <DraftBadge show={e.draft} />
-                      </div>
-                      <p className="font-serif-italic mt-2 text-xl text-accent">{e.school}</p>
-                      <p className="label mt-3 text-muted-foreground">{e.period}</p>
-                      {e.detail ? <p className="mt-4 text-muted-foreground">{e.detail}</p> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ) : null}
-
+        <div className="grid gap-5">
           {wins.length ? (
             <Reveal delay={0.08} className="h-full">
               <div className="h-full rounded-3xl border border-border bg-card p-7 sm:p-10">
@@ -59,7 +36,7 @@ export function CredentialsSection() {
                       <p className="mt-1 flex items-center gap-3 text-accent">
                         {a.event} <DraftBadge show={a.draft} />
                       </p>
-                      <p className="mt-3 text-muted-foreground">{a.detail}</p>
+                      <ScrollWords text={a.detail} className="mt-3 text-muted-foreground" dim={0.3} />
                     </li>
                   ))}
                 </ul>

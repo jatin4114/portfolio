@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, type PanInfo } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { linkedin, type LinkedInPost } from "@/constants/portfolio";
 import { published } from "@/lib/draft";
@@ -83,24 +83,63 @@ function Letter({ post, issue, active }: { post: LinkedInPost; issue: number; ac
   );
 }
 
+const PIN_QUERY = "(min-width: 1024px) and (min-height: 760px)";
+/** Big enough for the book to stay pinned while the page scrolls past. */
+function usePinned() {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const q = window.matchMedia(PIN_QUERY);
+      q.addEventListener("change", cb);
+      return () => q.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(PIN_QUERY).matches,
+    () => false
+  );
+}
+
+/** Scroll distance (in screens) it takes to turn from one issue to the next. */
+const SCREENS_PER_ISSUE = 0.7;
+
 export function WritingSection() {
   const posts = published(linkedin.posts);
   const n = posts.length;
   const reduce = useReducedMotion();
+  const pinned = usePinned() && !reduce;
+  const track = React.useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 0.1", "end end"] });
+  const [want, setWant] = React.useState(0);
   const [top, setTop] = React.useState(0);
   const [dir, setDir] = React.useState(1);
   /** the page being turned, if any */
-  const [flip, setFlip] = React.useState<{ from: number; to: number; dir: number } | null>(null);
+  const [flip, setFlip] = React.useState<{ from: number; to: number; dir: number; fast: boolean } | null>(null);
 
-  if (!n) return null;
+  // the page you have scrolled to
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    if (pinned && n) setWant(Math.min(n - 1, Math.max(0, Math.floor(v * n))));
+  });
 
-  const turnTo = (to: number, step: number) => {
+  const turnTo = (to: number, step: number, fast = false) => {
     if (flip || to === top) return;
     setDir(step);
     if (reduce) setTop(to);
-    else setFlip({ from: top, to, dir: step });
+    else setFlip({ from: top, to, dir: step, fast });
   };
-  const go = (step: number) => turnTo((top + step + n) % n, step);
+
+  // turn one page at a time towards the scrolled-to page (quicker when it is further away)
+  React.useEffect(() => {
+    if (!pinned || flip || want === top) return;
+    const step = want > top ? 1 : -1;
+    turnTo(top + step, step, Math.abs(want - top) > 1);
+  });
+
+  if (!n) return null;
+
+  // buttons, the contents list and swipes: remember the choice so the scroll-driven turning does not undo it
+  const pick = (to: number, step: number) => {
+    setWant(to);
+    turnTo(to, step);
+  };
+  const go = (step: number) => pick((top + step + n) % n, step);
   const endFlip = () => {
     if (!flip) return;
     setTop(flip.to);
@@ -116,9 +155,13 @@ export function WritingSection() {
       <div className="section-padding mx-auto max-w-[90rem] space-y-14">
         <SectionHeader index="07" title="Writing" heading="Dispatches on building with AI." />
 
-        <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div
+          ref={track}
+          style={pinned ? { height: `calc(100vh + ${(n - 1) * SCREENS_PER_ISSUE * 100}vh)` } : undefined}
+        >
+        <div className={cn("grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16", pinned && "sticky top-24")}>
           {/* masthead + contents */}
-          <Reveal className="lg:sticky lg:top-28">
+          <Reveal>
             <p className="label flex items-center gap-2 text-muted-foreground">
               <LinkedinIcon className="h-3.5 w-3.5 text-accent" /> The newsletter, via LinkedIn
             </p>
@@ -131,7 +174,7 @@ export function WritingSection() {
                   <li key={p.title + i}>
                     <button
                       type="button"
-                      onClick={() => turnTo(i, i > top ? 1 : -1)}
+                      onClick={() => pick(i, i > top ? 1 : -1)}
                       aria-current={on ? "true" : undefined}
                       className="group flex w-full items-baseline gap-5 border-b border-border py-4 text-left"
                     >
@@ -213,7 +256,7 @@ export function WritingSection() {
                   style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
                   initial={{ rotateY: flip.dir > 0 ? 0 : -180 }}
                   animate={{ rotateY: flip.dir > 0 ? -180 : 0 }}
-                  transition={{ duration: 0.95, ease: [0.45, 0.05, 0.25, 1] }}
+                  transition={{ duration: flip.fast ? 0.5 : 0.95, ease: [0.45, 0.05, 0.25, 1] }}
                   onAnimationComplete={endFlip}
                 >
                   <div className="absolute inset-0" style={{ backfaceVisibility: "hidden" }}>
@@ -229,7 +272,7 @@ export function WritingSection() {
                     // the turned page fades as it lands, so it never sits on the contents list
                     initial={{ opacity: flip.dir > 0 ? 1 : 0 }}
                     animate={{ opacity: flip.dir > 0 ? [1, 1, 0] : [0, 1, 1] }}
-                    transition={{ duration: 0.95, times: flip.dir > 0 ? [0, 0.65, 1] : [0, 0.35, 1] }}
+                    transition={{ duration: flip.fast ? 0.5 : 0.95, times: flip.dir > 0 ? [0, 0.65, 1] : [0, 0.35, 1] }}
                     style={{
                       backfaceVisibility: "hidden",
                       transform: "rotateY(180deg)",
@@ -269,7 +312,7 @@ export function WritingSection() {
                   </motion.span>
                 </AnimatePresence>
                 / {String(n).padStart(2, "0")}
-                <span className="hidden sm:inline">· swipe to turn the page</span>
+                <span className="hidden sm:inline">· {pinned ? "scroll to turn the page" : "swipe to turn the page"}</span>
               </div>
               <button
                 type="button"
@@ -281,6 +324,7 @@ export function WritingSection() {
               </button>
             </div>
           </Reveal>
+        </div>
         </div>
       </div>
     </section>
