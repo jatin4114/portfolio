@@ -31,13 +31,13 @@ export function HeroSection() {
       className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-10 pt-28"
     >
       <HeroCanvas />
-      <FollowText text="Available for new work ✦" />
+      <FollowText text="Open to exciting ideas ✦" />
 
       <motion.div style={{ y, opacity }} className="section-padding relative z-10 mx-auto w-full max-w-[110rem]">
         <motion.div {...fade(1.0)} className="label mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted-foreground">
           <span className="flex items-center gap-2">
             <span className="pulse-dot h-2 w-2 rounded-full bg-accent" />
-            Available for new work
+            Open to exciting ideas
           </span>
           <span>{heroCopy.location}</span>
           <Link

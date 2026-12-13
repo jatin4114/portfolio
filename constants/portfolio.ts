@@ -14,7 +14,7 @@ export const heroCopy = {
   intro:
     "I build intelligent, user-centric software with a focus on agentic AI, reliable APIs, and polished interfaces that scale.",
   location: "Hyderabad, India",
-  availability: "Open to creative opportunities and collaborations.",
+  availability: "Open to exciting ideas and collaborations.",
   currently: "Designing trustworthy AI systems for high-stakes teams.",
 };
 
@@ -416,11 +416,11 @@ export const faqs = [
     a: "Yes. Each project is being rebuilt as a hosted demo, and the live links appear in the case studies as they go up. The source is on GitHub.",
   },
   {
-    q: "What kind of work are you open to?",
-    a: "Tech-focused, AI-first roles: building AI products and distributed systems with real engineering craft. I'm also up for creative collaborations.",
+    q: "What are you excited about?",
+    a: "AI-first ideas: agents, distributed systems and products built with real engineering craft. I'm also up for creative collaborations.",
   },
   {
-    q: "Do you work remotely, or relocate?",
-    a: "Based in Hyderabad, India, and comfortable working across time zones. Relocation isn't a worry as long as the work is exciting.",
+    q: "Where are you based?",
+    a: "Hyderabad, India, and comfortable collaborating across time zones.",
   },
 ];
