@@ -221,7 +221,7 @@ export const experiences = [
   {
     role: "AI/ML Intern",
     company: "Medoc Health IT Pvt Ltd",
-    period: "May 2025 — December 2025",
+    period: "June 2024 — November 2024",
     summary:
       "Worked on AI-based medical prescription flows using OpenAI Whisper, chat completions, and domain-focused ML pipelines.",
   },
