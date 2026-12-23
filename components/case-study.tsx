@@ -165,11 +165,11 @@ export function CaseStudy({ project, index, total, onClose, onNext }: CaseStudyP
                       >
                         Open live demo <ArrowUpRight className="h-4 w-4" />
                       </Link>
-                    ) : (
+                    ) : project.rebuild ? (
                       <span className="inline-flex items-center justify-between rounded-full border border-dashed border-border px-6 py-4 text-sm text-muted-foreground">
                         Live demo deploying soon
                       </span>
-                    )}
+                    ) : null}
                     <Link
                       href={project.github}
                       target="_blank"

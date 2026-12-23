@@ -124,6 +124,81 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "agent-factory",
+    title: "Agent Factory",
+    kind: "AI / Agents",
+    accent: "#ff8a3d",
+    tagline: "Build teams of AI agents on a canvas and run them on your own PC, on a Claude plan.",
+    description:
+      "A visual builder for multi-agent teams: drag agents onto a canvas, give them tools, add a team lead that delegates and approval gates, then run the team on demand or on a schedule.",
+    stack: ["TypeScript", "React Flow", "Express", "MCP", "Claude Code", "ffmpeg + Whisper"],
+    github: "https://github.com/jatin4114/agent-factory",
+    poster: "/projects/agent-factory-poster.jpg",
+    team: "Built for my own daily work: it runs my content pipeline, from one recorded video to edits, clips, thumbnails and posts.",
+    caseStudy: {
+      problem:
+        "Agent frameworks expect you to write code and pay per API call, and most of them post or send things with no human check. I wanted agent teams I could design visually, run on the Claude plan I already pay for, and trust with real accounts.",
+      approach: [
+        "A React Flow canvas with undo/redo, auto-layout and an inspector for each agent's instructions, model, tools and approval policy. An Architect drafts a whole team from a plain-language request.",
+        "Each agent runs as a Claude Code session, so a Pro/Max plan covers it with no API key. The app's own tools reach every agent through a per-agent MCP endpoint.",
+        "Workers wired to a team lead become its tools: the lead plans, fans work out in parallel, reviews it and delivers.",
+        "Anything that posts, sends or spends waits for approval, and runs are checkpointed so a closed app resumes with no repeated side effects.",
+        "Real tools: ffmpeg + Whisper editing (a long video to a captioned 9:16 short in one call), social posting, web research, sandboxed files and long-term memory.",
+      ],
+      outcome:
+        "A local agent platform I use every day: a Content Team turns one video into every post, and an Idea Team scouts trends each morning.",
+    },
+  },
+  {
+    slug: "llm-gateway",
+    title: "LLM Gateway",
+    kind: "Backend / Platform",
+    accent: "#6b8cff",
+    tagline: "An OpenAI-compatible gateway in Go with routing, fallback, rate limits and budgets.",
+    description:
+      "A self-hosted gateway in front of many LLM providers. Point any OpenAI SDK at it by changing the base URL and get routing, failover, per-tenant limits, cost budgets, caching and metrics.",
+    stack: ["Go", "Redis", "OpenTelemetry", "Prometheus", "Kubernetes", "Helm"],
+    github: "https://github.com/jatin4114/llm-gateway",
+    poster: "/projects/llm-gateway-poster.jpg",
+    team: "Load-tested on Oracle Kubernetes Engine: 510 req/s streaming with 30% of upstream calls failing and zero client errors.",
+    caseStudy: {
+      problem:
+        "Teams calling LLMs directly have no single place for failover, rate limits, spend control or usage data, so one provider outage or runaway script becomes an incident or a surprise bill.",
+      approach: [
+        "A stateless Go service that speaks the OpenAI API, so clients change only their base URL. Routes map model aliases to OpenAI, Anthropic, Ollama/vLLM or any compatible API.",
+        "Fallback chains with circuit breakers and per-attempt timeouts. For streams the router reads the first chunk before committing, so if a provider dies early the next one takes over and the client never notices.",
+        "Per-tenant RPM and TPM limits and monthly USD budgets in Redis, a response cache, and usage metering through a stream to a separate worker.",
+        "OpenTelemetry traces and Prometheus metrics, a Helm chart with HPA, and a CI pipeline that installs it into a real Kubernetes cluster for end-to-end tests.",
+      ],
+      outcome:
+        "In benchmarks the gateway adds about 1–2 ms at p99. On OKE it scaled from 2 to 6 pods under load, and the load test also found a Redis memory limit that is now documented open work.",
+    },
+  },
+  {
+    slug: "rag-recall",
+    title: "Rag-recall",
+    kind: "AI / Retrieval",
+    accent: "#b18cff",
+    tagline: "Ask questions about your own documents and get cited answers, measured by an eval gate.",
+    description:
+      "A retrieval-augmented question-answering system that runs fully on your machine: hybrid search, reranking, cited answers that abstain when the documents don't say, and an evaluation suite in CI.",
+    stack: ["Python", "FastAPI", "SQLite FTS5", "ONNX", "Ollama", "pytest"],
+    github: "https://github.com/jatin4114/Rag-recall",
+    poster: "/projects/rag-recall-poster.jpg",
+    caseStudy: {
+      problem:
+        "Most RAG demos embed chunks, take the top few and hope. Answers come back confident and uncited, and nobody measures whether retrieval actually finds the right passage.",
+      approach: [
+        "Heading-aware chunking of Markdown, text, HTML and PDF, with incremental re-indexing by content hash.",
+        "Hybrid retrieval: vector search and BM25 (SQLite FTS5) fused with reciprocal rank fusion, then a cross-encoder reranker, MMR diversification and neighbour expansion under a token budget.",
+        "Grounded answers with numbered citations and a groundedness score; the model abstains when the documents don't contain the answer. Follow-ups are rewritten into standalone questions.",
+        "A labelled question set, a retrieval ablation and a CI quality gate, plus a CLI, a streaming REST API, a small web chat, Prometheus metrics and Docker.",
+      ],
+      outcome:
+        "On its eval set, hybrid search plus reranking reaches recall@1 of 1.00 (BM25 alone: 0.875), and answers from a 3B local model are 96.9% accurate with correct abstentions every time.",
+    },
+  },
+  {
     slug: "logdefend",
     title: "LogDefend.AI",
     kind: "AI / Security",
@@ -208,6 +283,56 @@ export const projects: Project[] = [
         "A transparent voting flow where every vote is verifiable and results can't be edited after the fact.",
     },
   },
+  {
+    slug: "preview-env-operator",
+    title: "Preview Env Operator",
+    kind: "Cloud / Kubernetes",
+    accent: "#7dd3fc",
+    tagline: "A Kubernetes operator that gives every pull request its own short-lived environment.",
+    description:
+      "A PreviewEnvironment custom resource becomes an isolated namespace with a Deployment, Service and Ingress, shared secrets copied in, and everything deleted when its TTL runs out.",
+    stack: ["Go", "controller-runtime", "Kubernetes CRDs", "envtest", "Helm", "GitHub Actions"],
+    github: "https://github.com/jatin4114/preview-env-operator",
+    poster: "/projects/preview-env-operator-poster.jpg",
+    team: "Built to learn how operators work under the hood: the secret sync started on raw client-go before I ported it to controller-runtime.",
+    caseStudy: {
+      problem:
+        "Reviewing a pull request is easier when you can click it running, but hand-made preview environments are slow to set up and easy to forget, so they pile up and cost money.",
+      approach: [
+        "A v1alpha1 CRD with printer columns and CEL validation rules, so bad specs are rejected by the API server before the operator sees them.",
+        "A reconciler that creates the namespace, Deployment, Service and Ingress with CreateOrUpdate, setting only the fields it owns, and reports Ready, Progressing and Degraded conditions on the status subresource.",
+        "A finalizer instead of owner references for the namespace (garbage collection can't follow a cluster-scoped to namespaced owner), and TTL handled as an exact requeue rather than a cron.",
+        "A secret-sync controller, Prometheus metrics, an envtest suite against a real API server, a kind end-to-end test, a multi-arch image and a Helm chart.",
+      ],
+      outcome:
+        "One YAML file per pull request gives a live URL that cleans itself up. Along the way I hit and fixed the classic operator bugs: hot reconcile loops, orphaned namespaces and stale cache reads.",
+    },
+  },
+  {
+    slug: "freddy",
+    title: "Freddy",
+    kind: "AI / Personal",
+    accent: "#f5a524",
+    tagline: "A companion for my room that knows my routine, greets me in Hinglish and gets me out of bed.",
+    description:
+      "A personal assistant on my PC and phone: it recognises me at the desk, talks with a local voice and LLM, runs a hard-to-ignore alarm with music and lights, and keeps my reminders.",
+    stack: ["Python", "OpenCV", "Ollama", "Kokoro TTS", "Flutter", "Supabase"],
+    github: "https://github.com/jatin4114/freddy",
+    poster: "/projects/freddy-poster.jpg",
+    team: "Built for myself and used every day. The public repository leaves out my personal data and secrets.",
+    caseStudy: {
+      problem:
+        "Phone alarms are easy to snooze, reminders get lost across apps, and I wanted an assistant that runs on my own hardware instead of sending my camera and voice to the cloud.",
+      approach: [
+        "On-device face recognition (OpenCV YuNet + SFace) so it greets only me, and stores face signatures, never photos.",
+        "A local LLM (gemma3:4b on Ollama) writes each line from the facts of the moment, spoken in a Hinglish voice with Kokoro TTS.",
+        "An alarm that connects the Bluetooth speaker early, preloads a song, ramps volume and smart bulbs, and hands off to a phone backup alarm and watch buzz if I don't stop it.",
+        "A Flutter Android app synced over Supabase realtime with row-level security: reminders, last night's sleep from Health Connect, chat and live PC status, with settings drawn from one schema the PC publishes.",
+      ],
+      outcome:
+        "A system I rely on every morning. Building it taught me that for an alarm, reliability work (fallbacks, a supervisor, a backup device) matters far more than features.",
+    },
+  },
 ];
 
 export const experiences = [
@@ -258,7 +383,7 @@ export const contactLinks = [
 
 export const nowItems = [
   { label: "Building", text: "Agentic AI workflows and production features at Cognida.ai." },
-  { label: "Shipping", text: "LogDefend.AI, Blogrr and the e-voting system, rebuilt as live demos." },
+  { label: "Shipping", text: "Agent Factory, an LLM gateway in Go, a measured RAG system and a Kubernetes operator, all open source." },
   { label: "Exploring", text: "3D and motion on the web: WebGL, react-three-fiber and scroll-driven storytelling." },
 ];
 

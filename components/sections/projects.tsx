@@ -15,11 +15,14 @@ function CinemaCard({
   project,
   index,
   featured,
+  wide,
   onOpen,
 }: {
   project: Project;
   index: number;
   featured?: boolean;
+  /** spans the whole row: wide like the featured card, with the normal title size */
+  wide?: boolean;
   onOpen: () => void;
 }) {
   return (
@@ -36,7 +39,7 @@ function CinemaCard({
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "relative overflow-hidden rounded-[1.5rem] border border-border bg-card sm:rounded-[2rem]",
-          featured ? "aspect-[4/5] sm:aspect-video lg:aspect-[21/10]" : "aspect-[4/5] sm:aspect-[4/3]"
+          featured || wide ? "aspect-[4/5] sm:aspect-video lg:aspect-[21/10]" : "aspect-[4/5] sm:aspect-[4/3]"
         )}
       >
         {/* media scales on hover; the layout element itself stays still */}
@@ -69,8 +72,12 @@ function CinemaCard({
           </h3>
           <p className="mt-3 max-w-xl text-sm text-white/75 sm:text-base">{project.tagline}</p>
           <span className="label mt-5 inline-flex items-center gap-2 text-white/80">
-            <Play className="h-3 w-3 fill-current" style={{ color: project.accent }} />
-            Watch case study
+            {project.video ? (
+              <Play className="h-3 w-3 fill-current" style={{ color: project.accent }} />
+            ) : (
+              <ArrowUpRight className="h-3 w-3" style={{ color: project.accent }} />
+            )}
+            {project.video ? "Watch case study" : "Read case study"}
           </span>
         </div>
       </motion.div>
@@ -103,8 +110,8 @@ export function ProjectsSection() {
           <PhotoTrail />
           <SectionHeader index="04" title="Selected work" heading="Things I've built, broken and rebuilt better." />
           <p className="max-w-sm text-muted-foreground">
-            Each project opens into a short case study with a walkthrough video, the problem, the approach and the
-            stack.
+            Each project opens into a short case study: the problem, the approach, the outcome and the stack, with a
+            walkthrough video where there is one.
           </p>
         </div>
 
@@ -113,11 +120,14 @@ export function ProjectsSection() {
             <CinemaCard project={featured} index={0} featured onOpen={() => setOpenIndex(0)} />
           </Reveal>
           <div className="grid gap-10 md:grid-cols-2">
-            {rest.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 0.1}>
-                <CinemaCard project={p} index={i + 1} onOpen={() => setOpenIndex(i + 1)} />
-              </Reveal>
-            ))}
+            {rest.map((p, i) => {
+              const wide = rest.length % 2 === 1 && i === rest.length - 1;
+              return (
+                <Reveal key={p.slug} delay={(i % 2) * 0.1} className={wide ? "md:col-span-2" : undefined}>
+                  <CinemaCard project={p} index={i + 1} wide={wide} onOpen={() => setOpenIndex(i + 1)} />
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </div>
